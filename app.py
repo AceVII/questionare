@@ -59,7 +59,7 @@ def index():
 
     return render_template('main.html', title_data=title_data)
         # Calculate the average of slider values
-@app.route('/result', methods=['POST'])
+@app.route('/result', methods=['GET', 'POST'])
 def result():
     if request.method == 'POST':
 
