@@ -52,7 +52,8 @@ def index():
             slider_values[title] = value
 
         # Redirect to the result page with the data
-        return redirect(url_for('result', selected_gender=selected_gender, slider_values=slider_values))
+        average_value = mean(slider_values.values())
+    return render_template('result.html', selected_gender=selected_gender, slider_values=slider_values, average_value=average_value)
 
     formatted_titles = [title.lower().replace(" ", "-") for title in slider_titles]
     title_data = list(zip(slider_titles, formatted_titles))
