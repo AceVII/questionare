@@ -1,9 +1,15 @@
-from flask import Flask, render_template, request, redirect, url_for, send_file
+from flask import Flask, render_template, request, redirect, url_for, send_file, session
 from statistics import mean
+import os
 import qrcode
 from io import BytesIO
 
 app = Flask(__name__)
+
+# Load configuration from environment variables
+app.secret_key = os.environ.get('SECRET_KEY', 'change-me')
+ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME')
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD')
 
 # Read slider titles from the text file
 def read_slider_titles():
@@ -36,7 +42,34 @@ def generate_qrcode():
     img_io.seek(0)
     
     return send_file(img_io, mimetype='image/png')
+# Authentication enforcement
+@app.before_request
+def require_login():
+    # Allow unauthenticated access to login, logout, static files, and QR code
+    if request.endpoint in ('login', 'logout', 'static', 'generate_qrcode'):
+        return
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+
 #The main function
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    error = None
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+            session['logged_in'] = True
+            return redirect(url_for('index'))
+        else:
+            error = 'Invalid credentials'
+    return render_template('login.html', error=error)
+
+@app.route('/logout')
+def logout():
+    session.pop('logged_in', None)
+    return redirect(url_for('login'))
+
 @app.route('/', methods=['GET', 'POST'])
 def index():
     slider_titles = read_slider_titles()
