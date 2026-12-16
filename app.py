@@ -39,6 +39,7 @@ def generate_qrcode():
 #The main function
 @app.route('/', methods=['GET', 'POST'])
 def index():
+    """Serve the index/root endpoint."""
     slider_titles = read_slider_titles()
 
     if request.method == 'POST':
