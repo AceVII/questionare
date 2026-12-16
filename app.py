@@ -1,3 +1,4 @@
+"""Flask web application that collects slider-based questionnaire responses and renders QR code and result pages."""
 from flask import Flask, render_template, request, redirect, url_for, send_file
 from statistics import mean
 import qrcode
